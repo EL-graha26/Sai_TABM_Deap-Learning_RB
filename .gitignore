@@ -15,8 +15,8 @@ __pycache__/
 # Dataset lokal & arsip (unduh otomatis via src/prepare_data.py)
 data/
 
-# Hasil eksperimen & artefak sementara lokal
-results/
+# Hasil sementara uji cepat (hasil utama di results/ disimpan sebagai bukti reproduksi)
+results/smoke_test/
 outputs/
 
 # Dokumen referensi lokal (PDF paper, spesifikasi tugas, snapshot web)

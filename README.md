@@ -55,7 +55,9 @@ diekstrak.
 | California | regresi | 13.209 | 3.303 | 4.128 | 8 numerik |
 | Otto | klasifikasi 9 kelas | 39.601 | 9.901 | 12.376 | 93 numerik |
 
-`data/`, arsip, dan `results/` tidak dimasukkan ke Git. Jalankan persiapan data
+`data/` dan arsip unduhan tidak dimasukkan ke Git; sedangkan `results/`
+(ringkasan JSON/CSV, log pipeline, tabel analisis, dan grafik PNG) disimpan sebagai
+bukti reproduksi. Jalankan persiapan data
 lagi dengan aman: folder yang sudah lengkap akan dipakai kembali, sedangkan
 folder yang tidak lengkap tidak ditimpa diam-diam.
 
@@ -73,7 +75,7 @@ notebooks/
   02_experiments.ipynb  eksperimen utama dan ablation
   03_analysis.ipynb     tabel serta grafik hasil
 data/                   data lokal, diabaikan oleh Git
-results/                JSON/CSV dan grafik hasil, diabaikan oleh Git
+results/                JSON/CSV, log pipeline, tabel, dan grafik bukti eksperimen
 ```
 
 Untuk hubungan komponen dengan paper, lihat [PAPER_TO_CODE.md](PAPER_TO_CODE.md).
