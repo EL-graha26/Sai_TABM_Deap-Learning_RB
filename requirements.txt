@@ -1,0 +1,8 @@
+# Tujuan: Daftar dependensi Python proyek (pasang PyTorch CUDA terlebih dahulu di Windows).
+torch
+numpy
+pandas
+scikit-learn
+optuna
+matplotlib
+ipykernel

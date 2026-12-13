@@ -1,4 +1,11 @@
-"""Load and preprocess the selected TabM datasets stored as split ``.npy`` files."""
+"""Tujuan: Memuat file split `.npy` dan melakukan preprocessing fitur serta target tanpa data leakage.
+
+Fungsi utama:
+- Membaca fitur numerik, biner, kategorikal, dan label untuk split `train`, `val`, dan `test`.
+- Melakukan imputasi dan transformasi (`QuantileTransformer` normal untuk numerik,
+  `OneHotEncoder` untuk kategorikal) yang di-fit hanya pada split `train`.
+- Mengembalikan dataset dalam bentuk tensor PyTorch beserta tipe task dan jumlah kelas.
+"""
 
 from pathlib import Path
 import os
@@ -189,11 +196,11 @@ def _encode_targets(
 
 
 def load_dataset(dataset: str, data_dir: str | Path | None = None):
-    """Return ``(splits, task, n_classes)`` for one selected dataset.
+    """kembalikan ``(splits, task, n_classes)`` untuk satu dataset.
 
-    ``splits`` has the format expected by ``train_one_run``:
+    ``splits`` memakai format yang dibutuhkan ``train_one_run``:
     ``{"train": (X, y), "val": (X, y), "test": (X, y)}``.
-    Numeric transforms and categorical vocabularies are fitted on train only.
+    transform numerik dan kamus kategori hanya dipelajari dari train.
     """
     key = dataset.lower().replace("_", "-")
     if key not in _TASKS:

@@ -1,4 +1,12 @@
-"""Reproducible multi-dataset evaluation helpers for the project notebook."""
+"""Tujuan: Mengorkestrasi benchmark utama, k-sweep, dan ablasi varian TabM lewat fungsi atau CLI.
+
+Fungsi utama:
+- Menyimpan konfigurasi hyperparameter tetap (`MLP_CONFIGS`, `TABM_CONFIGS`) untuk 4 dataset.
+- Menjalankan benchmark utama (`run_main_experiments`), sweep submodel (`run_k_sweep`),
+  dan perbandingan varian (`run_variant_ablation`).
+- Menyimpan progres tiap seed ke JSON/CSV sehingga eksperimen dapat dilanjutkan jika terhenti.
+"""
+import argparse
 import copy
 import json
 from pathlib import Path
@@ -7,8 +15,12 @@ import numpy as np
 import pandas as pd
 import torch
 
-from .data import load_dataset
-from .train import train_one_run
+if __package__:
+    from .data import load_dataset
+    from .train import train_one_run
+else:
+    from data import load_dataset
+    from train import train_one_run
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -85,6 +97,12 @@ MLP_CONFIGS = {
 DEFAULT_SEEDS = tuple(range(5))
 DEFAULT_MAX_EPOCHS = 1000
 DEFAULT_PATIENCE = 16
+VARIANT_CONFIGS = {
+    "tabm": {"arch_type": "tabm", "share_batches": False},
+    "tabm-shared-batches": {"arch_type": "tabm", "share_batches": True},
+    "tabm-mini": {"arch_type": "tabm-mini", "share_batches": False},
+    "tabm-naive": {"arch_type": "tabm-naive", "share_batches": False},
+}
 
 
 def _resolve_device(device):
@@ -141,7 +159,7 @@ def run_main_experiments(
     device=None,
     output_dir=None,
 ):
-    """Run official-config MLP and TabM evaluations, saving after every seed."""
+    """jalankan mlp dan tabm dengan konfigurasi tetap, simpan tiap seed."""
     seeds = [int(seed) for seed in seeds]
     datasets = list(TABM_CONFIGS) if datasets is None else list(datasets)
     if not seeds:
@@ -249,7 +267,7 @@ def run_k_sweep(
     device=None,
     output_dir=None,
 ):
-    """Run a small TabM k ablation and persist each completed seed."""
+    """jalankan ablation jumlah submodel dan simpan tiap seed."""
     if dataset not in TABM_CONFIGS:
         raise ValueError(f"Dataset tidak didukung: {dataset}")
     k_values = [int(k) for k in k_values]
@@ -334,3 +352,182 @@ def run_k_sweep(
     print(f"Hasil per seed: {json_path}")
     print(f"Ringkasan: {summary_path}")
     return summary
+
+
+def run_variant_ablation(
+    datasets=None,
+    variants=None,
+    seeds=DEFAULT_SEEDS,
+    device=None,
+    output_dir=None,
+):
+    """bandingkan varian tabm dan simpan hasil setelah setiap seed."""
+    seeds = [int(seed) for seed in seeds]
+    datasets = list(TABM_CONFIGS) if datasets is None else list(datasets)
+    variants = list(VARIANT_CONFIGS) if variants is None else list(variants)
+    if not seeds:
+        raise ValueError("pilih setidaknya satu seed.")
+    if not datasets:
+        raise ValueError("pilih setidaknya satu dataset.")
+    if not variants:
+        raise ValueError("pilih setidaknya satu varian.")
+    unknown_datasets = set(datasets) - set(TABM_CONFIGS)
+    if unknown_datasets:
+        raise ValueError(f"dataset tidak didukung: {sorted(unknown_datasets)}")
+    unknown_variants = set(variants) - set(VARIANT_CONFIGS)
+    if unknown_variants:
+        raise ValueError(f"varian tidak didukung: {sorted(unknown_variants)}")
+
+    device = _resolve_device(device)
+    output_dir = Path(output_dir or PROJECT_ROOT / "results")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    json_path = output_dir / "variant_ablation.json"
+    csv_path = output_dir / "variant_ablation_runs.csv"
+    metadata = {
+        "datasets": datasets,
+        "variants": {name: VARIANT_CONFIGS[name] for name in variants},
+        "seeds": seeds,
+        "k": 32,
+        "device": str(device),
+        "max_epochs_safety_cap": DEFAULT_MAX_EPOCHS,
+        "patience": DEFAULT_PATIENCE,
+        "tabm_configs": {name: TABM_CONFIGS[name] for name in datasets},
+        "preprocessing": "current src.data loader",
+    }
+    payload = _read_or_initialize(json_path, metadata)
+    completed = {
+        (run["dataset"], run["variant"], run["seed"])
+        for run in payload["runs"]
+    }
+
+    for dataset in datasets:
+        data, task, n_classes = load_dataset(
+            dataset, data_dir=PROJECT_ROOT / "data"
+        )
+        for variant in variants:
+            variant_config = VARIANT_CONFIGS[variant]
+            for seed in seeds:
+                key = (dataset, variant, seed)
+                if key in completed:
+                    print(f"lewati {key}: hasil sudah tersimpan.")
+                    continue
+                cfg = {
+                    **copy.deepcopy(TABM_CONFIGS[dataset]),
+                    **variant_config,
+                    "k": 32,
+                    "patience": DEFAULT_PATIENCE,
+                    "max_epochs": DEFAULT_MAX_EPOCHS,
+                }
+                result = train_one_run(
+                    data,
+                    task,
+                    n_classes=n_classes,
+                    cfg=cfg,
+                    seed=seed,
+                    device=device,
+                )
+                record = {
+                    "dataset": dataset,
+                    "task": task,
+                    "variant": variant,
+                    "seed": seed,
+                    "metric": "RMSE" if task == "regression" else "accuracy",
+                    "val": float(result["val"]),
+                    "test": float(result["test"]),
+                    "test_individual_mean": float(
+                        result["test_individual_mean"]
+                    ),
+                    "best_epoch": int(result["best_epoch"]),
+                    "epochs_run": int(result["epochs_run"]),
+                    "seconds": float(result["seconds"]),
+                    "n_params": int(result["n_params"]),
+                }
+                payload["runs"].append(record)
+                completed.add(key)
+                _save_runs(payload, json_path, csv_path)
+                print(
+                    f"{dataset:12s} {variant:22s} seed={seed} "
+                    f"{record['metric']}={record['test']:.4f} "
+                    f"time={record['seconds']:.1f}s"
+                )
+
+    summary = _summary(
+        payload["runs"], ["dataset", "task", "variant", "metric"]
+    )
+    summary_path = output_dir / "variant_ablation_summary.csv"
+    summary.to_csv(summary_path, index=False)
+    print(f"hasil per seed: {json_path}")
+    print(f"ringkasan: {summary_path}")
+    return summary
+
+
+def _build_parser():
+    parser = argparse.ArgumentParser(
+        description="jalankan benchmark dan ablation tabm"
+    )
+    parser.add_argument(
+        "--mode",
+        choices=("main", "k-sweep", "variant-ablation"),
+        default="main",
+    )
+    parser.add_argument(
+        "--datasets", nargs="+", choices=tuple(TABM_CONFIGS), default=None
+    )
+    parser.add_argument(
+        "--seeds", nargs="+", type=int, default=list(DEFAULT_SEEDS)
+    )
+    parser.add_argument(
+        "--device", choices=("auto", "cpu", "cuda"), default="auto"
+    )
+    parser.add_argument("--output-dir", type=Path, default=None)
+    parser.add_argument(
+        "--k-values", nargs="+", type=int, default=[1, 4, 8, 16, 32]
+    )
+    parser.add_argument(
+        "--variants",
+        nargs="+",
+        choices=tuple(VARIANT_CONFIGS),
+        default=None,
+    )
+    return parser
+
+
+def main(argv=None):
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    device = None if args.device == "auto" else args.device
+
+    if args.mode == "main":
+        if args.variants is not None:
+            parser.error("--variants hanya berlaku untuk --mode variant-ablation")
+        run_main_experiments(
+            seeds=args.seeds,
+            datasets=args.datasets,
+            device=device,
+            output_dir=args.output_dir,
+        )
+    elif args.mode == "k-sweep":
+        if args.datasets is None or len(args.datasets) != 1:
+            parser.error("--mode k-sweep membutuhkan tepat satu --datasets")
+        if args.variants is not None:
+            parser.error("--variants hanya berlaku untuk --mode variant-ablation")
+        run_k_sweep(
+            dataset=args.datasets[0],
+            k_values=args.k_values,
+            seeds=args.seeds,
+            device=device,
+            output_dir=args.output_dir,
+        )
+    else:
+        run_variant_ablation(
+            datasets=args.datasets,
+            variants=args.variants,
+            seeds=args.seeds,
+            device=device,
+            output_dir=args.output_dir,
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
