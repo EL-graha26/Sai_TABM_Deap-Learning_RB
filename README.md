@@ -2,6 +2,13 @@
 
 Tugas Besar Pembelajaran Mendalam (IF25-40401), Teknik Informatika, Fakultas Teknologi Industri, Institut Teknologi Sumatera.
 
+## Luaran
+
+- **Repositori GitHub (tag `v1.0`):** `Sai_TABM_Deap-Learning_RB`
+- **Laporan IEEE:** [`report/Laporan-Tubes-DL-RB- Kelompok_Sai.docx.pdf`](report/Laporan-Tubes-DL-RB-%20Kelompok_Sai.docx.pdf)
+- **Slide Presentasi:** [`docs/slides/Slide-DL-RB- Kelompok_Sai.pdf`](docs/slides/Slide-DL-RB-%20Kelompok_Sai.pdf)
+- **Video Presentasi (YouTube):** [Video_Presentasi_Sai_TABM_Deap-Learning_RB](https://www.youtube.com/watch?v=xcqWuqOTTwE)
+
 ## Kelompok
 
 **Kelas:** RB — **Nama Kelompok:** Sai
@@ -135,10 +142,3 @@ Grafik perbandingan hasil tiap dataset tersedia pada `results/figures/` ([`adult
 2. **Perbedaan preprocessing & weight decay:** Khusus pada dataset Otto, proyek memakai *quantile transformation*, sedangkan konfigurasi resmi paper tidak memakai normalisasi tersebut untuk kasus tertentu (§D.2). Selain itu, `weight_decay` di `AdamW` ikut diterapkan ke bias dan parameter adapter.
 3. **Kinerja submodel vs ensemble (§5.1):** Rata-rata skor individu submodel `TabM` selalu lebih rendah daripada prediksi gabungannya (`Adult` `0.8528` vs `0.8568`; `California` `0.4783` vs `0.4560`; `Higgs Small` `0.7229` vs `0.7361`; `Otto` `0.7939` vs `0.8226`).
 4. **Keterbatasan E2 & E3:** Deep ensemble E2 menggabungkan 15 seed (`×15`), sedangkan angka *Ensemble* pada Tabel 18 paper berasal dari 5 seed (`×5`), sehingga tidak setara langsung. Pada E3, pemilihan `lr` hanya berdasar satu seed (`SEEDS[0]`), yang membuat `MLP` pada Higgs Small turun tipis (`0.7136` → `0.7116`).
-
-## Luaran
-
-- **Repositori GitHub (tag `v1.0`):** `Sai_TABM_Deap-Learning_RB`
-- **Laporan IEEE:** [`report/Laporan-Tubes-DL-RB- Kelompok_Sai.docx.pdf`](report/Laporan-Tubes-DL-RB-%20Kelompok_Sai.docx.pdf)
-- **Slide Presentasi:** [`docs/slides/Slide-DL-RB- Kelompok_Sai.pdf`](docs/slides/Slide-DL-RB-%20Kelompok_Sai.pdf)
-- **Video Presentasi (YouTube):** [Video_Presentasi_Sai_TABM_Deap-Learning_RB](https://www.youtube.com/watch?v=xcqWuqOTTwE)
