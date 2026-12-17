@@ -18,78 +18,78 @@ Tugas Besar Pembelajaran Mendalam (IF25-40401), Teknik Informatika, Fakultas Tek
 - **Judul:** *TabM: Advancing Tabular Deep Learning with Parameter-Efficient Ensembling* — ICLR 2025 ([OpenReview](https://openreview.net/forum?id=Sd4wYYOhmY))
 - **Penulis:** Yury Gorishniy, Akim Kotelnikov, Artem Babenko
 - **Kode penulis (rujukan):** [yandex-research/tabm](https://github.com/yandex-research/tabm)
-- **Model target:** `MLP` (baseline), `TabM` ($k=32$), `TabM-mini`, dan `TabM†-mini` (dengan *Piecewise-Linear Embeddings*)
-- **Target reproduksi (Tabel 18 paper, 15 seed):**
-  - **Adult** (Accuracy $\uparrow$): target `TabM` **0,8575** (ambang $\ge 95\%$: **0,8146**); `TabM†-mini` **0,8700**
-  - **California** (RMSE $\downarrow$): target `TabM` **0,4414** (ambang $\ge 95\%$: $\le$ **0,4646**); `TabM†-mini` **0,4275**
-  - **Higgs Small** (Accuracy $\uparrow$): target `TabM` **0,7394** (ambang $\ge 95\%$: **0,7024**); `TabM†-mini` **0,7361**
-  - **Otto** (Accuracy $\uparrow$): target `TabM` **0,8275** (ambang $\ge 95\%$: **0,7861**); `TabM†-mini` **0,8342**
+- **Model yang direproduksi:** `MLP` (baseline), `TabM` (`k = 32`), `TabM-mini`, dan `TabM†-mini` (dengan *Piecewise-Linear Embeddings*)
+- **Target reproduksi (Tabel 18 paper, 15 seed) dan ambang tercapai (>= 95%):**
+  - **Adult** (Accuracy ↑): target `TabM` **0,8575** (ambang >= **0,8146**); `TabM†-mini` **0,8700**
+  - **California Housing** (RMSE ↓): target `TabM` **0,4414** (ambang <= **0,4646**); `TabM†-mini` **0,4275**
+  - **Higgs Small** (Accuracy ↑): target `TabM` **0,7394** (ambang >= **0,7024**); `TabM†-mini` **0,7361**
+  - **Otto** (Accuracy ↑): target `TabM` **0,8275** (ambang >= **0,7861**); `TabM†-mini` **0,8342**
 
-## Dataset (Publik)
+## Dataset
 
-Arsip dataset diambil otomatis oleh notebook dari Hugging Face: [`rototoHF/tabm-data`](https://huggingface.co/datasets/rototoHF/tabm-data/resolve/main/data.tar) (`data/data.tar`), lalu hanya folder dataset terpilih yang diekstrak. Data mentah tidak disimpan di repositori.
+Data diunduh otomatis oleh notebook dari arsip publik Hugging Face [`rototoHF/tabm-data`](https://huggingface.co/datasets/rototoHF/tabm-data/resolve/main/data.tar), lalu hanya empat dataset terpilih yang diekstrak ke `data/`. Berkas data mentah tidak disimpan di repositori.
 
 | Dataset | Tugas | Metrik | Train | Validation | Test | Fitur Sumber | Batch |
 | --- | --- | --- | ---: | ---: | ---: | --- | ---: |
-| `adult` | Klasifikasi biner (2 kelas) | Accuracy ($\uparrow$) | 26.048 | 6.513 | 16.281 | 6 numerik, 1 biner, 7 kategorikal (101 fitur lain setelah one-hot) | 256 |
-| `california` | Regresi | RMSE ($\downarrow$) | 13.209 | 3.303 | 4.128 | 8 numerik | 256 |
-| `higgs-small` | Klasifikasi biner (2 kelas) | Accuracy ($\uparrow$) | 62.751 | 15.688 | 19.610 | 28 numerik | 512 |
-| `otto` | Klasifikasi multikelas (9 kelas) | Accuracy ($\uparrow$) | 39.601 | 9.901 | 12.376 | 93 numerik | 512 |
+| `adult` | Klasifikasi biner (2 kelas) | Accuracy (↑) | 26.048 | 6.513 | 16.281 | 6 numerik, 1 biner, 7 kategorikal (menjadi 101 fitur non-numerik setelah one-hot) | 256 |
+| `california` | Regresi | RMSE (↓) | 13.209 | 3.303 | 4.128 | 8 numerik | 256 |
+| `higgs-small` | Klasifikasi biner (2 kelas) | Accuracy (↑) | 62.751 | 15.688 | 19.610 | 28 numerik | 512 |
+| `otto` | Klasifikasi multikelas (9 kelas) | Accuracy (↑) | 39.601 | 9.901 | 12.376 | 93 numerik | 512 |
 
-Cara menyiapkan data dan rincian preprocessing dapat dilihat pada [data/README.md](data/README.md).
+Detail pengunduhan dan preprocessing dapat dilihat pada [data/README.md](data/README.md).
 
 ## Struktur Repositori
 
 ```text
 Sai_TABM_Deap-Learning_RB/
-├── README.md                              # Dokumen ini
-├── PAPER_TO_CODE.md                       # Peta bagian paper -> kode di notebook
+├── README.md                              # Dokumen utama repositori
+├── PAPER_TO_CODE.md                       # Peta bagian paper ke kode
 ├── LICENSE                                # Lisensi MIT
 ├── requirements.txt                       # Daftar dependensi Python
 ├── .gitignore                             # Mengabaikan data/, *.tar, cache, checkpoint
 ├── paper/                                 # Ringkasan paper (PDF tidak di-commit)
 ├── data/                                  # Panduan unduhan & folder data lokal (diabaikan git)
 ├── notebooks/
-│   ├── 01_adult_california.ipynb          # Reproduksi + E1–E3 untuk Adult & California
-│   ├── 02_higgs_small.ipynb               # Reproduksi + E1–E3 untuk Higgs Small
-│   └── 03_otto.ipynb                      # Reproduksi + E1–E3 untuk Otto
+│   ├── 01_adult_california.ipynb          # Reproduksi & eksperimen untuk Adult dan California
+│   ├── 02_higgs_small.ipynb               # Reproduksi & eksperimen untuk Higgs Small
+│   └── 03_otto.ipynb                      # Reproduksi & eksperimen untuk Otto
 ├── results/
-│   ├── tables/                            # Tempat tabel ringkasan CSV per dataset
-│   └── figures/                           # Grafik perbandingan proyek vs Tabel 18 paper
-├── report/                                # Laporan IEEE 4–6 halaman (PDF)
+│   ├── tables/                            # Folder tabel ringkasan CSV per dataset
+│   └── figures/                           # Grafik perbandingan hasil proyek vs Tabel 18 paper
+├── report/                                # Laporan IEEE (.pdf)
 └── docs/
-    ├── slides/                            # Slide presentasi final
+    ├── slides/                            # Slide presentasi (.pdf)
     └── video/                             # Tautan video presentasi YouTube
 ```
 
-Untuk pemetaan bagian paper ke fungsi implementasi, lihat [PAPER_TO_CODE.md](PAPER_TO_CODE.md).
+Pemetaan bagian paper ke fungsi di notebook tersedia pada [PAPER_TO_CODE.md](PAPER_TO_CODE.md).
 
-## Baseline & Protokol Reproduksi
+## Baseline & Cara Menjalankan
 
-Ketiga notebook pada `notebooks/` menggunakan kode implementasi yang identik (hanya berbeda di variabel `DATASETS`):
-- **Framework:** PyTorch + `rtdl_num_embeddings`, dijalankan di Google Colab dengan GPU CUDA dan AMP (`float16`).
-- **Arsitektur dasar:** `n_blocks = 3`, `d_block = 512`, `dropout = 0.1`, `weight_decay = 3e-4`, jumlah submodel `K = 32`.
-- **Optimasi:** `AdamW` tanpa learning rate schedule (`lr = 1e-3` untuk `MLP`, `lr = 2e-3` untuk `TabM`), gradient clipping `1.0`, `MAX_EPOCHS = 300`, early stopping `PATIENCE = 16` berdasarkan skor ensemble pada split validasi.
-- **Evaluasi:** Dilatih dari awal pada **15 random seed (`0..14`)** per konfigurasi. Prediksi akhir ensemble dihitung dari rata-rata probabilitas softmax (klasifikasi) atau rata-rata prediksi skala asli (regresi) dari seluruh 32 submodel.
-- **Menjalankan:** Buka notebook di `notebooks/` pada Google Colab (runtime GPU), lalu jalankan seluruh sel dari atas ke bawah. Hasil tiap seed di-cache otomatis sebagai berkas `.npz` di Google Drive (`/content/drive/MyDrive/tabm_hasil`) atau folder `hasil/` lokal.
+Ketiga notebook memakai struktur kode yang sama dan hanya berbeda pada variabel `DATASETS`:
+- **Framework & perangkat:** PyTorch + `rtdl_num_embeddings`, dijalankan di Google Colab (GPU CUDA dengan AMP `float16`).
+- **Arsitektur seragam:** `n_blocks = 3`, `d_block = 512`, `dropout = 0.1`, `weight_decay = 3e-4`, `K = 32`.
+- **Training:** `AdamW` tanpa learning rate schedule (`lr = 1e-3` untuk `MLP`, `lr = 2e-3` untuk varian `TabM`), gradient clipping `1.0`, `MAX_EPOCHS = 300`, dan early stopping `PATIENCE = 16` berdasarkan skor ensemble pada data validation.
+- **Evaluasi:** Setiap konfigurasi dijalankan pada 15 random seed (`0..14`). Prediksi akhir dihitung dari rata-rata probabilitas softmax (klasifikasi) atau rata-rata nilai prediksi skala asli (regresi) dari 32 submodel.
+- **Menjalankan ulang:** Buka notebook di `notebooks/` pada Google Colab dengan runtime GPU, lalu jalankan semua sel dari atas ke bawah. Hasil per seed disimpan sebagai berkas `.npz` agar tidak perlu melatih ulang dari awal bila sesi terputus.
 
 ## Eksperimen Tambahan (E1–E3)
 
-Selain reproduksi utama `MLP` vs `TabM`, dijalankan 3 eksperimen tambahan pada keempat dataset dengan 15 seed (`0..14`):
+Selain reproduksi `MLP` vs `TabM`, dijalankan tiga eksperimen tambahan pada keempat dataset (15 seed):
 
-| ID | Kategori | Yang Dilakukan Paper | Perubahan Kami | Alasan / Hipotesis |
+| ID | Eksperimen | Perlakuan Paper | Perubahan yang Dilakukan | Alasan Pengujian |
 | --- | --- | --- | --- | --- |
-| **E1** | **Non-linear Feature Embeddings (PLE)** | `TabM†-mini` memakai *updated piecewise-linear embeddings* dengan tuning Optuna per dataset (§3.4, §D.8–D.9) | Membandingkan `TabM-mini` (tanpa embedding, adapter `R` hanya di blok pertama, `bias='shared'`) vs `TabM†-mini` (`PiecewiseLinearEmbeddings(..., n_bins=32, d_embedding=16, activation=False, version='B')`, adapter pertama `R ~ N(0,1)` sesuai §A.2) | Fitur numerik kontinyu sulit dipisahkan hanya oleh transformasi linear pertama; embedding PLE diharapkan memperkaya representasi fitur numerik pada model minimal `TabM-mini` |
-| **E2** | **Deep Ensemble Antar-Seed (`×N`)** | Kolom *Ensemble* Tabel 18 menggabungkan **5** model independen (`×5`, §3.4) | Menggabungkan rata-rata prediksi **15 seed (`×15`)** untuk seluruh varian (`MLP`, `TabM`, `TabM-mini`, `TabM†-mini`, serta varian `lr terpilih`) tanpa pelatihan ulang | Menguji apakah keragaman inisialisasi dan urutan batch antar seed masih memberi peningkatan di atas parameter-efficient ensemble (`k=32`) |
-| **E3** | **Tuning Learning Rate Ringan** | Tuning Optuna 50–100 iterasi per dataset untuk depth, width, dropout, wd, dan lr (§D.9–D.10) | Grid search 3 titik pada `SEEDS[0]` berdasarkan skor validasi (`MLP`: `{3e-4, 6e-4, 1e-3}`; `TabM`: `{1e-3, 2e-3, 4e-3}`), lalu dilatih ulang 15 seed | Paper mencatat `TabM` cenderung optimal pada `lr` lebih tinggi daripada `MLP` (§A.3); pemilihan `lr` per dataset diharapkan mengurangi selisih akibat konfigurasi tetap |
+| **E1** | Embedding PLE | `TabM†-mini` memakai *updated piecewise-linear embeddings* dengan tuning Optuna per dataset (§3.4, §D.8–D.9) | Membandingkan `TabM-mini` (tanpa embedding) vs `TabM†-mini` (`PiecewiseLinearEmbeddings(..., n_bins=32, d_embedding=16, activation=False, version='B')`, adapter pertama `R ~ N(0,1)`) | Menguji apakah penambahan PLE pada fitur numerik menaikkan kinerja `TabM-mini` ketika memakai hyperparameter seragam |
+| **E2** | Deep ensemble antar-seed (`×N`) | Kolom *Ensemble* pada Tabel 18 menggabungkan 5 model independen (`×5`) | Merata-ratakan prediksi test dari 15 seed (`×15`) pada semua varian tanpa pelatihan ulang | Melihat apakah penggabungan antar-seed masih menaikkan skor di atas ensemble internal TabM (`k = 32`) |
+| **E3** | Pencarian learning rate | Tuning Optuna 50–100 iterasi per dataset untuk beberapa hyperparameter sekaligus (§D.9–D.10) | Grid search 3 titik berdasarkan validation pada `SEEDS[0]` (`MLP`: `{3e-4, 6e-4, 1e-3}`; `TabM`: `{1e-3, 2e-3, 4e-3}`), lalu dilatih ulang 15 seed | Menguji pengaruh pemilihan `lr` per dataset, karena di paper `TabM` cenderung memakai `lr` lebih besar daripada `MLP` (§A.3) |
 
 ## Ringkasan Hasil (15 Seed)
 
 Capaian dihitung terhadap kolom *Single model* Tabel 18 paper (kecuali baris `×N` terhadap kolom *Ensemble* Tabel 18):
-- Klasifikasi ($\uparrow$): $\text{Capaian} = (\text{Proyek} / \text{Paper}) \times 100\%$
-- Regresi RMSE ($\downarrow$): $\text{Capaian} = (\text{Paper} / \text{Proyek}) \times 100\%$
+- Klasifikasi (↑): `Capaian = (Hasil / Paper) × 100%`
+- Regresi RMSE (↓): `Capaian = (Paper / Hasil) × 100%`
 
-### 1. Reproduksi Utama & Eksperimen E1, E3 (Rata-rata ± Std, 15 Seed)
+### 1. Reproduksi Utama, E1, dan E3 (Mean ± Std, 15 Seed)
 
 | Dataset | Model | Eksperimen | Proyek (15 seed) | Rata-rata Submodel | Paper (Tabel 18) | Capaian (%) | Status |
 | --- | --- | --- | :---: | :---: | :---: | :---: | --- |
@@ -127,18 +127,18 @@ Capaian dihitung terhadap kolom *Single model* Tabel 18 paper (kecuali baris `×
 | **Higgs Small** (Acc ↑) | `0.7214` | `0.7372` | `0.7335` | `0.7329` | `0.7204` | **`0.7404`** | `TabM (lr) ×N`: **0,7404** (paper `0.7409`, 99,93%) |
 | **Otto** (Acc ↑) | `0.8154` | `0.8253` | `0.8251` | **`0.8289`** | `0.8128` | `0.8246` | `TabM†-mini ×N`: **0,8289** (paper `0.8356`, 99,20%) |
 
-Grafik perbandingan tersimpan pada `results/figures/` ([`adult_akurasi.png`](results/figures/adult_akurasi.png), [`california_rmse.png`](results/figures/california_rmse.png), [`higgs-small_akurasi.png`](results/figures/higgs-small_akurasi.png), [`otto_akurasi.png`](results/figures/otto_akurasi.png)).
+Grafik perbandingan hasil tiap dataset tersedia pada `results/figures/` ([`adult_akurasi.png`](results/figures/adult_akurasi.png), [`california_rmse.png`](results/figures/california_rmse.png), [`higgs-small_akurasi.png`](results/figures/higgs-small_akurasi.png), [`otto_akurasi.png`](results/figures/otto_akurasi.png)).
 
-### Catatan Analisis Selisih & Keterbatasan
+### Analisis Selisih & Keterbatasan
 
-1. **Konfigurasi tetap vs Optuna:** Paper melakukan tuning hyperparameter Optuna (50–100 iterasi per dataset untuk *depth*, *width*, *dropout*, *weight decay*, *PLE bins*, dan *lr*), sedangkan proyek memakai arsitektur tetap (`n_blocks=3`, `d_block=512`, `dropout=0.1`, `wd=3e-4`, `n_bins=32`, `d_embedding=16`). Hal ini menjelaskan selisih pada `TabM†-mini` di Adult (mengalami *early stopping* dini pada epoch 1–5) dan California, serta `MLP` di Otto.
-2. **Submodel lemah secara individu, kuat secara kolektif (§5.1):** Pada seluruh dataset, skor rata-rata submodel individual selalu lebih rendah daripada prediksi ensemble (`TabM` Otto: submodel `0.7939` vs ensemble `0.8226`; `TabM` California: `0.4783` vs `0.4560`), mengonfirmasi temuan utama paper tentang keragaman submodel.
-3. **Perbedaan ukuran E2 & metrik Gain:** Eksperimen E2 menggabungkan **15 seed (`×15`)** sedangkan kolom *Ensemble* Tabel 18 paper memakai **5 seed (`×5`)**. Selain itu, grafik/tabel ringkasan proyek mengukur peningkatan regresi sebagai persentase penurunan RMSE langsung, bukan konversi $R^2$ seperti §3.1 paper.
-4. **Efek E1 (PLE) & E3 (LR):** PLE (`TabM†-mini`) memberi peningkatan jelas pada Adult (`+0.0017`), California (`-0.0055` RMSE), dan Otto (`+0.0056`), namun sedikit turun pada Higgs Small (`-0.0011`). Pemilihan `lr` lebih tinggi (`4e-3`) meningkatkan `TabM` di California (`0.4560` $\rightarrow$ `0.4543`), Higgs Small (`0.7361` $\rightarrow$ `0.7389`), dan Otto (`0.8226` $\rightarrow$ `0.8229`), sejalan dengan §A.3 paper.
+1. **Hyperparameter seragam vs tuning Optuna:** Paper melakukan tuning 50–100 iterasi per dataset (*depth*, *width*, *dropout*, *weight decay*, *PLE bins*, dan *lr*), sedangkan proyek memakai satu konfigurasi tetap (`n_blocks=3`, `d_block=512`, `dropout=0.1`, `wd=3e-4`, `n_bins=32`, `d_embedding=16`). Pada Adult dengan PLE (`TabM†-mini`), setelan tetap tersebut berhenti dini di epoch 1–5 pada beberapa seed sehingga hasilnya `0.8587` vs paper `0.8700`.
+2. **Perbedaan preprocessing & weight decay:** Khusus pada dataset Otto, proyek memakai *quantile transformation*, sedangkan konfigurasi resmi paper tidak memakai normalisasi tersebut untuk kasus tertentu (§D.2). Selain itu, `weight_decay` di `AdamW` ikut diterapkan ke bias dan parameter adapter.
+3. **Kinerja submodel vs ensemble (§5.1):** Rata-rata skor individu submodel `TabM` selalu lebih rendah daripada prediksi gabungannya (`Adult` `0.8528` vs `0.8568`; `California` `0.4783` vs `0.4560`; `Higgs Small` `0.7229` vs `0.7361`; `Otto` `0.7939` vs `0.8226`).
+4. **Keterbatasan E2 & E3:** Deep ensemble E2 menggabungkan 15 seed (`×15`), sedangkan angka *Ensemble* pada Tabel 18 paper berasal dari 5 seed (`×5`), sehingga tidak setara langsung. Pada E3, pemilihan `lr` hanya berdasar satu seed (`SEEDS[0]`), yang membuat `MLP` pada Higgs Small turun tipis (`0.7136` → `0.7116`).
 
 ## Luaran
 
 - **Repositori GitHub (tag `v1.0`):** `Sai_TABM_Deap-Learning_RB`
-- **Laporan IEEE 4–6 halaman:** [`report/Laporan-Tubes-DL-RB- Kelompok_Sai.docx.pdf`](report/Laporan-Tubes-DL-RB-%20Kelompok_Sai.docx.pdf)
+- **Laporan IEEE:** [`report/Laporan-Tubes-DL-RB- Kelompok_Sai.docx.pdf`](report/Laporan-Tubes-DL-RB-%20Kelompok_Sai.docx.pdf)
 - **Slide Presentasi:** [`docs/slides/Slide-DL-RB- Kelompok_Sai.pdf`](docs/slides/Slide-DL-RB-%20Kelompok_Sai.pdf)
 - **Video Presentasi (YouTube):** [Video_Presentasi_Sai_TABM_Deap-Learning_RB](https://www.youtube.com/watch?v=xcqWuqOTTwE)
