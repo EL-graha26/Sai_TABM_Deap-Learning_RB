@@ -1,8 +1,8 @@
-# Tujuan: Daftar dependensi Python proyek (pasang PyTorch CUDA terlebih dahulu di Windows).
+# Daftar dependensi Python proyek (pasang PyTorch CUDA terlebih dahulu jika memakai GPU lokal di Windows).
 torch
 numpy
 pandas
 scikit-learn
-optuna
+rtdl_num_embeddings
 matplotlib
 ipykernel

@@ -1,27 +1,29 @@
-# Tujuan: Mengabaikan environment lokal, cache Python, dataset mentah, output sementara,
-# serta file referensi lokal agar repositori GitHub tetap bersih dan ringan.
-
 # Virtual environments
 .venv/
 venv/
 env/
 
-# Python cache
+# Python & Jupyter cache
 __pycache__/
 *.py[cod]
 *$py.class
 .ipynb_checkpoints/
 
-# Dataset lokal & arsip (unduh otomatis via src/prepare_data.py)
-data/
+# Dataset lokal & arsip unduhan (pertahankan data/README.md)
+data/*
+!data/README.md
+*.tar
+tabm-data.tar
 
-# Hasil sementara uji cepat (hasil utama di results/ disimpan sebagai bukti reproduksi)
-results/smoke_test/
-outputs/
-
-# Dokumen referensi lokal (PDF paper, spesifikasi tugas, snapshot web)
+# File PDF paper & referensi lokal (tidak di-commit ke Git)
+paper/*.pdf
 refrensi/
 
-# Local scratch & OS artifacts
+# Checkpoint bobot & cache run sementara
+*.pt
+*.npz
+outputs/
+
+# OS artifacts
 .DS_Store
 Thumbs.db
